@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("/api/employees")
@@ -21,40 +22,56 @@ public class EmployeeController {
   }
 
   @GetMapping
-  public List<Employee> getAllEmployees() {
-    return employeeService.getAllEmployees();
+  public ResponseEntity<List<Employee>> getAllEmployees() {
+    List<Employee> employees = employeeService.getAllEmployees();
+    return ResponseEntity.ok(employees);
   }
 
   @GetMapping("/{id}")
-  public ResponseEntity<Employee> getEmployeeById(@PathVariable Long id) {
-    Employee emp = employeeService.getEmployeeById(id);
-    if (emp == null) {
-      return ResponseEntity.notFound().build();
+  public ResponseEntity<?> getEmployeeById(@PathVariable Long id) {
+    try {
+      Employee employee = employeeService.getEmployeeById(id);
+      return ResponseEntity.ok(employee);
+    } catch (NoSuchElementException e) {
+      return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+    } catch (Exception e) {
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Lỗi hệ thống: " + e.getMessage());
     }
-    return ResponseEntity.ok(emp);
   }
 
   @PostMapping
-  public ResponseEntity<Employee> createEmployee(@RequestBody Employee employee) {
-    Employee created = employeeService.createEmployee(employee);
-    return ResponseEntity.status(HttpStatus.CREATED).body(created);
+  public ResponseEntity<?> createEmployee(@RequestBody Employee employee) {
+    try {
+      Employee created = employeeService.createEmployee(employee);
+      return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    } catch (IllegalArgumentException e) {
+      return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+    } catch (Exception e) {
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Lỗi hệ thống: " + e.getMessage());
+    }
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<Employee> updateEmployee(@PathVariable Long id, @RequestBody Employee employee) {
-    Employee updated = employeeService.updateEmployee(id, employee);
-    if (updated == null) {
-      return ResponseEntity.notFound().build();
+  public ResponseEntity<?> updateEmployee(@PathVariable Long id, @RequestBody Employee employee) {
+    try {
+      Employee updated = employeeService.updateEmployee(id, employee);
+      return ResponseEntity.ok(updated);
+    } catch (NoSuchElementException e) {
+      return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+    } catch (Exception e) {
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Lỗi hệ thống: " + e.getMessage());
     }
-    return ResponseEntity.ok(updated);
   }
 
   @DeleteMapping("/{id}")
-  public ResponseEntity<String> deleteEmployee(@PathVariable Long id) {
-    boolean deleted = employeeService.deleteEmployee(id);
-    if (!deleted) {
-      return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Không tìm thấy nhân viên ID = " + id);
+  public ResponseEntity<?> deleteEmployee(@PathVariable Long id) {
+    try {
+      employeeService.deleteEmployee(id);
+      return ResponseEntity.ok("Đã xóa thành công nhân viên có ID = " + id);
+    } catch (NoSuchElementException e) {
+      return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+    } catch (Exception e) {
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Lỗi hệ thống: " + e.getMessage());
     }
-    return ResponseEntity.ok("Đã xóa nhân viên ID = " + id);
   }
 }
