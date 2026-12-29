@@ -1,6 +1,9 @@
 package com.example.session_02.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "authors")
@@ -15,7 +18,10 @@ public class Author {
 
   private String email;
 
-  // Constructor mặc định (bắt buộc đối với JPA Entity)
+  @OneToMany(mappedBy = "author", cascade = CascadeType.ALL, orphanRemoval = true)
+  @JsonIgnore
+  private List<Book> books = new ArrayList<>();
+
   public Author() {
   }
 
@@ -48,5 +54,13 @@ public class Author {
 
   public void setEmail(String email) {
     this.email = email;
+  }
+
+  public List<Book> getBooks() {
+    return books;
+  }
+
+  public void setBooks(List<Book> books) {
+    this.books = books;
   }
 }
