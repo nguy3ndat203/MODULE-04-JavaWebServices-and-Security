@@ -45,4 +45,26 @@ public class BookController {
       return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
     }
   }
+
+  @PutMapping("/{id}")
+  public ResponseEntity<?> updateBook(@PathVariable Long id, @RequestBody BookRequest request) {
+    try {
+      Book updated = bookService.updateBook(id, request);
+      return ResponseEntity.ok(updated);
+    } catch (NoSuchElementException e) {
+      return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+    } catch (IllegalArgumentException e) {
+      return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+    }
+  }
+
+  @DeleteMapping("/{id}")
+  public ResponseEntity<?> deleteBook(@PathVariable Long id) {
+    try {
+      bookService.deleteBook(id);
+      return ResponseEntity.ok("Đã xóa thành công sách có ID = " + id);
+    } catch (NoSuchElementException e) {
+      return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+    }
+  }
 }

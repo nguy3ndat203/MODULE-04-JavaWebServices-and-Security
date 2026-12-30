@@ -44,4 +44,27 @@ public class BookService {
     return bookRepository.findById(id)
         .orElseThrow(() -> new NoSuchElementException("Không tìm thấy sách có ID = " + id));
   }
+
+  public Book updateBook(Long id, BookRequest request) {
+    Book existingBook = bookRepository.findById(id)
+        .orElseThrow(() -> new NoSuchElementException("Không tìm thấy sách có ID = " + id));
+
+    if (request.getAuthorId() != null) {
+      Author author = authorRepository.findById(request.getAuthorId())
+          .orElseThrow(() -> new IllegalArgumentException("Tác giả không tồn tại"));
+      existingBook.setAuthor(author);
+    }
+
+    existingBook.setTitle(request.getTitle());
+    existingBook.setPrice(request.getPrice());
+
+    return bookRepository.save(existingBook);
+  }
+
+  public void deleteBook(Long id) {
+    if (!bookRepository.existsById(id)) {
+      throw new NoSuchElementException("Không tìm thấy sách có ID = " + id + " để xóa");
+    }
+    bookRepository.deleteById(id);
+  }
 }
